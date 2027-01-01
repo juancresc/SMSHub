@@ -73,11 +73,21 @@ class SettingsFragment : Fragment() {
         txtStatusURL.setText(settingsManager.statusURL)
         txtDeviceId.setText(settingsManager.deviceId)
 
+        fun readInterval(): Int? {
+            val interval = txtInterval.text.toString().toIntOrNull()
+            if (interval == null) {
+                txtInterval.error = "Enter a whole number of minutes"
+                txtInterval.requestFocus()
+            }
+            return interval
+        }
+
         //save
         btnSave.setOnClickListener {
+            val interval = readInterval() ?: return@setOnClickListener
             settingsManager.setSettings(
                 switchIsEnabled.isChecked,
-                txtInterval.text.toString().toInt(),
+                interval,
                 txtSendURL.text.toString(),
                 txtReceiveURL.text.toString(),
                 txtStatusURL.text.toString(),
@@ -111,10 +121,15 @@ class SettingsFragment : Fragment() {
             }
 
             if (ok) {
+                val interval = readInterval()
+                if (interval == null) {
+                    switchIsEnabled.isChecked = settingsManager.isSendEnabled
+                    return@setOnClickListener
+                }
                 Log.d("--->switchIsEnabled", switchIsEnabled.isChecked.toString())
                 settingsManager.setSettings(
                     switchIsEnabled.isChecked,
-                    txtInterval.text.toString().toInt(),
+                    interval,
                     txtSendURL.text.toString(),
                     txtReceiveURL.text.toString(),
                     txtStatusURL.text.toString(),
